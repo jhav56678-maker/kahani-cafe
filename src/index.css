@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-body: "Roboto", system-ui, -apple-system, sans-serif;
+  --color-coffee: #5C3A21;
+  --color-coffee-deep: #3E2514;
+  --color-beige: #D8BFA3;
+  --color-cream: #FFF8EF;
+  --color-gold: #D9A441;
+  --color-ink: #30251F;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: #30251F;
+    background-color: #FFF8EF;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translateY(6px) scale(0.96);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.04);
+    opacity: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-steam {
+  animation: steamRise 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-steam {
+    animation: none !important;
+  }
+}

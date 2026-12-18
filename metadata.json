@@ -1,0 +1,6 @@
+{
+  "name": "Kahani Cafe",
+  "description": "Where Every Sip Has a Story. Specialty coffee, artisanal food, cozy ambience, and online table reservations at Kahani Cafe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

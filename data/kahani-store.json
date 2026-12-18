@@ -1,0 +1,301 @@
+{
+  "menu": [
+    {
+      "id": "coffee-cappuccino",
+      "name": "Cappuccino",
+      "category": "Coffee",
+      "description": "Velvety double-shot house espresso crowned with silky micro-foam and delicate cocoa dusting.",
+      "price": 220,
+      "image": "/src/assets/images/hero_latte_art_1797471786415.jpg",
+      "imagePosition": "46% 58%",
+      "imageScale": 1.3,
+      "featured": true,
+      "tag": "Signature Pour"
+    },
+    {
+      "id": "coffee-espresso",
+      "name": "Espresso",
+      "category": "Coffee",
+      "description": "Single-origin 100% Arabica double ristretto with rich hazelnut crema and dark caramel notes.",
+      "price": 160,
+      "image": "/src/assets/images/menu_espresso_shot_1797479946360.jpg",
+      "imagePosition": "50% 50%",
+      "imageScale": 1
+    },
+    {
+      "id": "coffee-latte",
+      "name": "Cafe Latte",
+      "category": "Coffee",
+      "description": "Smooth espresso folded into steamed artisan whole or oat milk with hand-poured rosetta art.",
+      "price": 240,
+      "image": "/src/assets/images/artisan_desserts_1797471786704.jpg",
+      "imagePosition": "38% 34%",
+      "imageScale": 2.15,
+      "featured": true
+    },
+    {
+      "id": "coffee-cold",
+      "name": "Cold Coffee",
+      "category": "Coffee",
+      "description": "Slow-steeped espresso shaken over crystal ice with Madagascar vanilla and chilled cream.",
+      "price": 250,
+      "image": "/src/assets/images/menu_cold_coffee_1797479946038.jpg",
+      "imagePosition": "50% 50%",
+      "imageScale": 1,
+      "tag": "Guest Favorite"
+    },
+    {
+      "id": "coffee-mocha",
+      "name": "Mocha",
+      "category": "Coffee",
+      "description": "Bold espresso blended with melted 70% Belgian dark chocolate and toasted milk foam.",
+      "price": 260,
+      "image": "/src/assets/images/iced_beverages_1797471787482.jpg",
+      "imagePosition": "21% 48%",
+      "imageScale": 1.9
+    },
+    {
+      "id": "bev-fresh-juice",
+      "name": "Fresh Juice",
+      "category": "Beverages",
+      "description": "Cold-pressed Valencia orange, sweet lime, and garden mint pressed fresh to order.",
+      "price": 210,
+      "image": "/src/assets/images/iced_beverages_1797471787482.jpg",
+      "imagePosition": "50% 56%",
+      "imageScale": 1.95,
+      "featured": true
+    },
+    {
+      "id": "bev-milkshakes",
+      "name": "Milkshakes",
+      "category": "Beverages",
+      "description": "Thick hand-spun Belgian chocolate, roasted hazelnut, or Madagascar vanilla bean shake.",
+      "price": 270,
+      "image": "/src/assets/images/iced_beverages_1797471787482.jpg",
+      "imagePosition": "81% 46%",
+      "imageScale": 1.9,
+      "tag": "House Crafted"
+    },
+    {
+      "id": "bev-iced-tea",
+      "name": "Iced Tea",
+      "category": "Beverages",
+      "description": "First-flush Darjeeling black tea chilled with muddled peach, lemon zest, and wildflower honey.",
+      "price": 190,
+      "image": "/src/assets/images/menu_cold_coffee_1797479946038.jpg",
+      "imagePosition": "48% 45%",
+      "imageScale": 1.25
+    },
+    {
+      "id": "bev-hot-chocolate",
+      "name": "Hot Chocolate",
+      "category": "Beverages",
+      "description": "Rich European drinking chocolate whisked with warm milk, sea salt, and nutmeg.",
+      "price": 240,
+      "image": "/src/assets/images/menu_chocolate_brownie_1797479945450.jpg",
+      "imagePosition": "84% 25%",
+      "imageScale": 2
+    },
+    {
+      "id": "food-pizza",
+      "name": "Pizza",
+      "category": "Fast Food",
+      "description": "Wood-fired sourdough flatbread topped with San Marzano tomatoes, fior di latte, and fresh basil.",
+      "price": 490,
+      "image": "/src/assets/images/menu_woodfired_pizza_1797479945704.jpg",
+      "imagePosition": "50% 55%",
+      "imageScale": 1,
+      "featured": true,
+      "tag": "Wood-Fired"
+    },
+    {
+      "id": "food-burger",
+      "name": "Burger",
+      "category": "Fast Food",
+      "description": "Toasted brioche bun stacked with a charred herb patty, aged cheddar, caramelized onions, and house aioli.",
+      "price": 380,
+      "image": "/src/assets/images/menu_gourmet_burger_1797479946451.jpg",
+      "imagePosition": "55% 48%",
+      "imageScale": 1
+    },
+    {
+      "id": "food-sandwich",
+      "name": "Sandwich",
+      "category": "Fast Food",
+      "description": "Grilled sourdough club layered with roasted pesto, avocado, crisp greens, and smoked cheese.",
+      "price": 320,
+      "image": "/src/assets/images/gourmet_food_spread_1797471785883.jpg",
+      "imagePosition": "80% 62%",
+      "imageScale": 1.9
+    },
+    {
+      "id": "food-fries",
+      "name": "French Fries",
+      "category": "Fast Food",
+      "description": "Double-cooked golden shoestring potatoes tossed in rosemary sea salt with roasted garlic dip.",
+      "price": 220,
+      "image": "/src/assets/images/gourmet_food_spread_1797471785883.jpg",
+      "imagePosition": "42% 84%",
+      "imageScale": 1.95
+    },
+    {
+      "id": "food-garlic-bread",
+      "name": "Garlic Bread",
+      "category": "Fast Food",
+      "description": "Warm hearth-baked baguette slices brushed with confit garlic herb butter and melted mozzarella.",
+      "price": 240,
+      "image": "/src/assets/images/gourmet_food_spread_1797471785883.jpg",
+      "imagePosition": "36% 48%",
+      "imageScale": 1.4
+    },
+    {
+      "id": "des-brownies",
+      "name": "Brownies",
+      "category": "Desserts",
+      "description": "Warm dark chocolate fudge brownie finished with flaky sea salt and ganache drizzle.",
+      "price": 230,
+      "image": "/src/assets/images/menu_chocolate_brownie_1797479945450.jpg",
+      "imagePosition": "48% 52%",
+      "imageScale": 1,
+      "featured": true,
+      "tag": "Baked Daily"
+    },
+    {
+      "id": "des-waffles",
+      "name": "Waffles",
+      "category": "Desserts",
+      "description": "Crisp golden Belgian waffle crowned with seasonal berries, mint, and pure amber maple syrup.",
+      "price": 340,
+      "image": "/src/assets/images/menu_berry_waffle_1797479946798.jpg",
+      "imagePosition": "50% 52%",
+      "imageScale": 1
+    },
+    {
+      "id": "des-pancakes",
+      "name": "Pancakes",
+      "category": "Desserts",
+      "description": "Fluffy buttermilk stack served with whipped mascarpone, toasted almonds, and berry compote.",
+      "price": 320,
+      "image": "/src/assets/images/artisan_desserts_1797471786704.jpg",
+      "imagePosition": "55% 56%",
+      "imageScale": 1.85
+    },
+    {
+      "id": "des-cheesecake",
+      "name": "Cheesecake",
+      "category": "Desserts",
+      "description": "Slow-baked classic cream cheesecake on a spiced biscuit crust with fresh raspberry coulis.",
+      "price": 310,
+      "image": "/src/assets/images/artisan_desserts_1797471786704.jpg",
+      "imagePosition": "86% 32%",
+      "imageScale": 2,
+      "tag": "Chef Specialty"
+    },
+    {
+      "id": "des-pastries",
+      "name": "Pastries",
+      "category": "Desserts",
+      "description": "Flaky French-butter croissants and almond pain au chocolat pulled warm from the oven each morning.",
+      "price": 190,
+      "image": "/src/assets/images/hero_latte_art_1797471786415.jpg",
+      "imagePosition": "83% 54%",
+      "imageScale": 1.95
+    }
+  ],
+  "reservations": [
+    {
+      "id": "RES-1042",
+      "name": "Aarav Mehta",
+      "email": "aarav.mehta@example.com",
+      "phone": "+91 98110 55142",
+      "guests": 4,
+      "date": "2026-12-18",
+      "time": "19:00",
+      "interest": "Evening Dining & Coffee",
+      "specialRequest": "Window table near the olive trees if available.",
+      "status": "Confirmed",
+      "followUpStatus": "Contacted",
+      "followUpNote": "Confirmed window booth for 7:00 PM.",
+      "automationLog": {
+        "whatsappStatus": "not_configured",
+        "emailStatus": "not_configured"
+      },
+      "createdAt": "2026-12-16T14:20:00.000Z"
+    },
+    {
+      "id": "RES-1043",
+      "name": "Elena Rostova",
+      "email": "elena.r@example.com",
+      "phone": "+91 98110 55188",
+      "guests": 2,
+      "date": "2026-12-19",
+      "time": "10:30",
+      "interest": "Weekend Brunch & Desserts",
+      "specialRequest": "Celebrating an anniversary brunch.",
+      "status": "Pending",
+      "followUpStatus": "New",
+      "followUpNote": "Prepare complimentary dessert greeting card.",
+      "automationLog": {
+        "whatsappStatus": "not_configured",
+        "emailStatus": "not_configured"
+      },
+      "createdAt": "2026-12-16T16:05:00.000Z"
+    }
+  ],
+  "orders": [],
+  "siteConfig": {
+    "brandName": "Kahani Cafe",
+    "tagline": "Where Every Sip Has a Story.",
+    "city": "India",
+    "address": "42 Heritage Lane, Connaught Place, New Delhi",
+    "phone": "+91 7857872756",
+    "whatsappNumber": "+917857872756",
+    "email": "hello@kahanicafe.example",
+    "weekdayHours": "Mon – Fri: 8:00 AM – 10:30 PM",
+    "weekendHours": "Sat – Sun: 8:30 AM – 11:30 PM",
+    "googleMapsQuery": "Connaught Place, New Delhi, India",
+    "instagramUrl": "https://instagram.com",
+    "facebookUrl": "https://facebook.com",
+    "youtubeUrl": "https://youtube.com",
+    "currencySymbol": "₹",
+    "team": [
+      {
+        "id": "team-founder",
+        "name": "Maya Verma",
+        "role": "Founder & Head Roaster",
+        "experience": "12+ Years in Specialty Coffee",
+        "achievements": "SCA Certified Roaster & Hospitality Brand Architect",
+        "bio": "Founded Kahani Cafe to blend slow-crafted single-origin roasting with warm, unhurried neighbourhood storytelling.",
+        "image": "/src/assets/images/barista_founders_1797471787450.jpg",
+        "imagePosition": "30% 26%"
+      },
+      {
+        "id": "team-manager",
+        "name": "Rohan Kapoor",
+        "role": "Cafe General Manager",
+        "experience": "9+ Years in Boutique Hospitality",
+        "achievements": "Guest Experience Lead & Community Events Curator",
+        "bio": "Oversees table reservations, acoustic evenings, and warm service standards so every guest feels remembered.",
+        "image": "/src/assets/images/barista_founders_1797471787450.jpg",
+        "imagePosition": "50% 22%"
+      },
+      {
+        "id": "team-chef",
+        "name": "Chloe Dubois",
+        "role": "Executive Pastry & Kitchen Chef",
+        "experience": "11+ Years in Artisan Kitchens",
+        "achievements": "Trained in Lyon Patisserie & Wood-Fired Sourdough",
+        "bio": "Crafts our morning pastries, stone-baked pizzas, and seasonal desserts from locally sourced ingredients.",
+        "image": "/src/assets/images/barista_founders_1797471787450.jpg",
+        "imagePosition": "76% 26%"
+      }
+    ],
+    "automation": {
+      "whatsappAutoReplyEnabled": true,
+      "whatsappGreetingTemplate": "Namaste & Welcome to Kahani Cafe! Thank you for your reservation request. Our host desk is confirming your table shortly.",
+      "emailConfirmationEnabled": true,
+      "emailSubjectTemplate": "Your Table Request at Kahani Cafe — Where Every Sip Has a Story",
+      "followUpReminderHours": 24
+    }
+  }
+}
