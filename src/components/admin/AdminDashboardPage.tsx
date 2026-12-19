@@ -1148,6 +1148,31 @@ export function AdminDashboardPage({
                 showToast('Administrator password changed.');
                 return { ok: true };
               }}
+              onGenerateClientPassword={async () => {
+                const res = await fetch('/api/admin/generate-client-password', {
+                  method: 'POST',
+                  headers: authHeaders(true),
+                });
+                const data = (await res.json()) as {
+                  ok?: boolean;
+                  email?: string;
+                  password?: string;
+                  recoveryKey?: string;
+                  message?: string;
+                  error?: string;
+                };
+                if (!res.ok || !data.password || !data.recoveryKey) {
+                  return { ok: false, error: data.error || 'Failed to generate password.' };
+                }
+                showToast('New client security password generated and activated.');
+                return {
+                  ok: true,
+                  email: data.email,
+                  password: data.password,
+                  recoveryKey: data.recoveryKey,
+                  message: data.message,
+                };
+              }}
             />
           )}
         </main>

@@ -807,6 +807,49 @@ async function startServer() {
     res.json({ ok: true, message: 'Password updated securely.' });
   });
 
+  app.post('/api/admin/generate-client-password', requireAdmin, (_req: AuthenticatedRequest, res: Response) => {
+    if (isEnvAdminConfigured()) {
+      res.status(400).json({
+        error: 'Password is managed via ADMIN_PASSWORD environment secret. Update it in Settings > Secrets.',
+      });
+      return;
+    }
+    const storedAdmin = readStoredAdmin();
+    if (!storedAdmin) {
+      res.status(404).json({ error: 'Admin account not found.' });
+      return;
+    }
+
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower = 'abcdefghijkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const symbols = '@#$%';
+    const all = upper + lower + digits;
+    const pick = (pool: string) => pool[crypto.randomInt(0, pool.length)];
+
+    const generatedPassword = `KHC-${pick(upper)}${pick(lower)}${pick(digits)}${pick(upper)}-${pick(lower)}${pick(digits)}${pick(all)}${pick(symbols)}-${pick(upper)}${pick(all)}${pick(lower)}${pick(digits)}`;
+    const nextRecoveryKey = `KC-${crypto.randomBytes(3).toString('hex').toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+    const nextPwd = hashSecret(generatedPassword);
+    const nextRec = hashSecret(nextRecoveryKey);
+
+    saveStoredAdmin({
+      ...storedAdmin,
+      passwordHash: nextPwd.hash,
+      passwordSalt: nextPwd.salt,
+      recoveryHash: nextRec.hash,
+      recoverySalt: nextRec.salt,
+    });
+
+    res.json({
+      ok: true,
+      email: storedAdmin.email,
+      password: generatedPassword,
+      recoveryKey: nextRecoveryKey,
+      message: 'New client security password generated and activated. Save or share it now—only its encrypted hash is stored on the server.',
+    });
+  });
+
   // --- Guest Reservations (POST public, PATCH/DELETE admin-protected) ---
   app.post('/api/reservations', async (req: Request, res: Response) => {
     const body = req.body as Partial<Reservation>;

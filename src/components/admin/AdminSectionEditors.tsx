@@ -6,11 +6,14 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  KeyRound,
   Plus,
+  RefreshCw,
   Save,
   Trash2,
   Upload,
 } from 'lucide-react';
+import { generateClientSecurityPassword } from '../../utils/passwordGenerator.ts';
 import type {
   AdminUserProfile,
   CustomPageSection,
@@ -2548,6 +2551,7 @@ export function AdminProfilePanel({
   envManagedAuth,
   onUpdateProfile,
   onChangePassword,
+  onGenerateClientPassword,
 }: {
   profile: AdminUserProfile;
   envManagedAuth: boolean;
@@ -2556,13 +2560,77 @@ export function AdminProfilePanel({
     currentPassword: string,
     newPassword: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  onGenerateClientPassword: () => Promise<{
+    ok: boolean;
+    email?: string;
+    password?: string;
+    recoveryKey?: string;
+    message?: string;
+    error?: string;
+  }>;
 }) {
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [copiedNewPass, setCopiedNewPass] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  const [generatingClientPass, setGeneratingClientPass] = useState(false);
+  const [clientError, setClientError] = useState('');
+  const [issuedCreds, setIssuedCreds] = useState<{
+    email: string;
+    password: string;
+    recoveryKey: string;
+    message?: string;
+  } | null>(null);
+  const [copiedField, setCopiedField] = useState<'url' | 'email' | 'password' | 'recovery' | 'all' | null>(null);
+
+  const copyText = async (
+    value: string,
+    field: 'url' | 'email' | 'password' | 'recovery' | 'all' | 'newPass'
+  ) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      if (field === 'newPass') {
+        setCopiedNewPass(true);
+        setTimeout(() => setCopiedNewPass(false), 2000);
+      } else {
+        setCopiedField(field);
+        setTimeout(() => setCopiedField(null), 2000);
+      }
+    } catch {
+      // Fallback if clipboard API is blocked
+    }
+  };
+
+  const handleGenerateInForm = () => {
+    const generated = generateClientSecurityPassword();
+    setNewPassword(generated);
+    setShowNewPassword(true);
+  };
+
+  const handleGenerateClientHandover = async () => {
+    setClientError('');
+    setGeneratingClientPass(true);
+    try {
+      const result = await onGenerateClientPassword();
+      if (result.ok && result.password && result.recoveryKey) {
+        setIssuedCreds({
+          email: result.email || profile.email,
+          password: result.password,
+          recoveryKey: result.recoveryKey,
+          message: result.message,
+        });
+      } else {
+        setClientError(result.error || 'Could not generate client security password.');
+      }
+    } finally {
+      setGeneratingClientPass(false);
+    }
+  };
 
   const handleProfileSave = async (e: FormEvent) => {
     e.preventDefault();
@@ -2584,114 +2652,335 @@ export function AdminProfilePanel({
     if (result.ok) {
       setCurrentPassword('');
       setNewPassword('');
+      setShowNewPassword(false);
       setStatusMsg('Administrator password changed securely.');
     } else {
       setErrorMsg(result.error || 'Could not change password.');
     }
   };
 
+  const loginUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/admin/login` : '/admin/login';
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <form
-        onSubmit={handleProfileSave}
-        className="rounded-2xl bg-white border border-[#D8BFA3]/60 p-6 sm:p-8 space-y-5"
-      >
-        <div>
-          <h3 className="font-heading text-lg font-bold text-[#30251F]">Administrator Profile</h3>
-          <p className="text-xs text-[#30251F]/70 mt-1">
-            Role: {profile.role}
-            {profile.lastLoginAt ? ` · Last Login: ${new Date(profile.lastLoginAt).toLocaleString()}` : ''}
-          </p>
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form
+          onSubmit={handleProfileSave}
+          className="rounded-2xl bg-white border border-[#D8BFA3]/60 p-6 sm:p-8 space-y-5"
+        >
+          <div>
+            <h3 className="font-heading text-lg font-bold text-[#30251F]">Administrator Profile</h3>
+            <p className="text-xs text-[#30251F]/70 mt-1">
+              Role: {profile.role}
+              {profile.lastLoginAt ? ` · Last Login: ${new Date(profile.lastLoginAt).toLocaleString()}` : ''}
+            </p>
+          </div>
+
+          {statusMsg && (
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              {statusMsg}
+            </div>
+          )}
+          {errorMsg && (
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+              {errorMsg}
+            </div>
+          )}
+
+          <div>
+            <label className={LABEL_CLASS}>Display Name</label>
+            <input
+              type="text"
+              required
+              disabled={envManagedAuth}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label className={LABEL_CLASS}>Admin Email Address</label>
+            <input
+              type="email"
+              required
+              disabled={envManagedAuth}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={envManagedAuth}
+            className="px-6 py-2.5 rounded-lg bg-[#5C3A21] text-white text-sm font-medium hover:bg-[#D9A441] hover:text-[#30251F] disabled:opacity-50 cursor-pointer"
+          >
+            Save Profile
+          </button>
+        </form>
+
+        <form
+          onSubmit={handlePassSave}
+          className="rounded-2xl bg-white border border-[#D8BFA3]/60 p-6 sm:p-8 space-y-5"
+        >
+          <div>
+            <h3 className="font-heading text-lg font-bold text-[#30251F]">Change Password</h3>
+            <p className="text-xs text-[#30251F]/70 mt-1">
+              {envManagedAuth
+                ? 'Managed via ADMIN_PASSWORD environment secret.'
+                : 'Enter your current password and choose a strong replacement (8+ characters).'}
+            </p>
+          </div>
+
+          <div>
+            <label className={LABEL_CLASS}>Current Password</label>
+            <input
+              type="password"
+              required
+              disabled={envManagedAuth}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#30251F]/70">
+                New Password
+              </label>
+              {!envManagedAuth && (
+                <button
+                  type="button"
+                  onClick={handleGenerateInForm}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C3A21] hover:text-[#D9A441] cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Generate Strong Password
+                </button>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                type={showNewPassword ? 'text' : 'password'}
+                required
+                minLength={8}
+                disabled={envManagedAuth}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={`${INPUT_CLASS} pr-20 ${showNewPassword ? 'font-mono' : ''}`}
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {newPassword && (
+                  <button
+                    type="button"
+                    onClick={() => copyText(newPassword, 'newPass')}
+                    aria-label="Copy new password"
+                    className="p-1.5 text-[#30251F]/60 hover:text-[#5C3A21] cursor-pointer"
+                  >
+                    {copiedNewPass ? (
+                      <Check className="w-4 h-4 text-emerald-700" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((prev) => !prev)}
+                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                  className="p-1.5 text-[#30251F]/60 hover:text-[#5C3A21] cursor-pointer"
+                >
+                  {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={envManagedAuth}
+            className="px-6 py-2.5 rounded-lg bg-[#5C3A21] text-white text-sm font-medium hover:bg-[#D9A441] hover:text-[#30251F] disabled:opacity-50 cursor-pointer"
+          >
+            Update Password
+          </button>
+        </form>
+      </div>
+
+      {/* CLIENT HANDOVER SECURITY PASSWORD GENERATOR */}
+      <div className="rounded-2xl bg-white border border-[#D8BFA3]/70 p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-[#5C3A21]">
+              <KeyRound className="w-5 h-5 text-[#D9A441]" />
+              <h3 className="font-heading text-lg font-bold text-[#30251F]">
+                Client Handover Security Password
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[#30251F]/70 max-w-2xl">
+              {envManagedAuth
+                ? 'Admin authentication is currently controlled by the ADMIN_PASSWORD secret in Settings → Secrets. Remove that secret if you want to rotate client passwords from the dashboard.'
+                : 'Generate a fresh, high-entropy security password and recovery key ready to share with your client. Generating replaces the previous password immediately.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={envManagedAuth || generatingClientPass}
+            onClick={handleGenerateClientHandover}
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#5C3A21] text-white text-sm font-semibold hover:bg-[#D9A441] hover:text-[#30251F] disabled:opacity-50 cursor-pointer transition-colors"
+          >
+            <RefreshCw className={`w-4 h-4 ${generatingClientPass ? 'animate-spin' : ''}`} />
+            {generatingClientPass ? 'Generating...' : 'Generate New Client Security Password'}
+          </button>
         </div>
 
-        {statusMsg && (
-          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            {statusMsg}
-          </div>
-        )}
-        {errorMsg && (
+        {clientError && (
           <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
-            {errorMsg}
+            {clientError}
           </div>
         )}
 
-        <div>
-          <label className={LABEL_CLASS}>Display Name</label>
-          <input
-            type="text"
-            required
-            disabled={envManagedAuth}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={INPUT_CLASS}
-          />
-        </div>
-        <div>
-          <label className={LABEL_CLASS}>Admin Email Address</label>
-          <input
-            type="email"
-            required
-            disabled={envManagedAuth}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={INPUT_CLASS}
-          />
-        </div>
+        {issuedCreds && (
+          <div className="rounded-xl bg-[#FFFDF9] border border-[#D9A441]/60 p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <p className="text-sm font-bold text-[#30251F]">
+                  New Client Login Details Ready (Shown Once)
+                </p>
+                <p className="text-xs text-[#30251F]/70">
+                  Only encrypted salted hashes are saved on the server. Copy these details now before closing.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIssuedCreds(null)}
+                className="self-start sm:self-auto text-xs font-semibold text-[#30251F]/60 hover:text-[#5C3A21] cursor-pointer"
+              >
+                Hide &amp; Clear
+              </button>
+            </div>
 
-        <button
-          type="submit"
-          disabled={envManagedAuth}
-          className="px-6 py-2.5 rounded-lg bg-[#5C3A21] text-white text-sm font-medium hover:bg-[#D9A441] hover:text-[#30251F] disabled:opacity-50 cursor-pointer"
-        >
-          Save Profile
-        </button>
-      </form>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-lg bg-white border border-[#D8BFA3]/60 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#30251F]/50">
+                    Admin Login URL
+                  </span>
+                  <span className="font-mono text-[#30251F] break-all">{loginUrl}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText(loginUrl, 'url')}
+                  className="shrink-0 p-1.5 rounded-md border border-[#D8BFA3]/60 text-[#5C3A21] hover:bg-[#F5EBD8] cursor-pointer"
+                  aria-label="Copy login URL"
+                >
+                  {copiedField === 'url' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
 
-      <form
-        onSubmit={handlePassSave}
-        className="rounded-2xl bg-white border border-[#D8BFA3]/60 p-6 sm:p-8 space-y-5"
-      >
-        <div>
-          <h3 className="font-heading text-lg font-bold text-[#30251F]">Change Password</h3>
-          <p className="text-xs text-[#30251F]/70 mt-1">
-            {envManagedAuth
-              ? 'Managed via ADMIN_PASSWORD environment secret.'
-              : 'Enter your current password and choose a strong replacement (8+ characters).'}
-          </p>
-        </div>
+              <div className="p-3 rounded-lg bg-white border border-[#D8BFA3]/60 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#30251F]/50">
+                    Admin Email
+                  </span>
+                  <span className="font-mono text-[#30251F] break-all">{issuedCreds.email}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText(issuedCreds.email, 'email')}
+                  className="shrink-0 p-1.5 rounded-md border border-[#D8BFA3]/60 text-[#5C3A21] hover:bg-[#F5EBD8] cursor-pointer"
+                  aria-label="Copy admin email"
+                >
+                  {copiedField === 'email' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
 
-        <div>
-          <label className={LABEL_CLASS}>Current Password</label>
-          <input
-            type="password"
-            required
-            disabled={envManagedAuth}
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            className={INPUT_CLASS}
-          />
-        </div>
-        <div>
-          <label className={LABEL_CLASS}>New Password</label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            disabled={envManagedAuth}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className={INPUT_CLASS}
-          />
-        </div>
+              <div className="p-3 rounded-lg bg-white border border-[#D9A441]/60 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5C3A21]">
+                    Security Password
+                  </span>
+                  <span className="font-mono font-bold text-[#30251F] break-all">
+                    {issuedCreds.password}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText(issuedCreds.password, 'password')}
+                  className="shrink-0 p-1.5 rounded-md border border-[#D8BFA3]/60 text-[#5C3A21] hover:bg-[#F5EBD8] cursor-pointer"
+                  aria-label="Copy security password"
+                >
+                  {copiedField === 'password' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
 
-        <button
-          type="submit"
-          disabled={envManagedAuth}
-          className="px-6 py-2.5 rounded-lg bg-[#5C3A21] text-white text-sm font-medium hover:bg-[#D9A441] hover:text-[#30251F] disabled:opacity-50 cursor-pointer"
-        >
-          Update Password
-        </button>
-      </form>
+              <div className="p-3 rounded-lg bg-white border border-[#D8BFA3]/60 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#30251F]/50">
+                    One-Time Recovery Key
+                  </span>
+                  <span className="font-mono font-semibold text-[#30251F] break-all">
+                    {issuedCreds.recoveryKey}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText(issuedCreds.recoveryKey, 'recovery')}
+                  className="shrink-0 p-1.5 rounded-md border border-[#D8BFA3]/60 text-[#5C3A21] hover:bg-[#F5EBD8] cursor-pointer"
+                  aria-label="Copy recovery key"
+                >
+                  {copiedField === 'recovery' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="text-[11px] text-[#30251F]/65">
+                {issuedCreds.message ||
+                  'Your previous password and recovery key have been replaced.'}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  copyText(
+                    `Kahani Cafe Admin Panel Login Details\n\nLogin URL: ${loginUrl}\nEmail: ${issuedCreds.email}\nSecurity Password: ${issuedCreds.password}\nRecovery Key (save safely): ${issuedCreds.recoveryKey}\n\nNote: You can change your password anytime from Admin Profile inside the dashboard.`,
+                    'all'
+                  )
+                }
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#30251F] text-white text-xs font-semibold hover:bg-[#5C3A21] cursor-pointer transition-colors"
+              >
+                {copiedField === 'all' ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-300" />
+                    Copied Full Message
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    Copy Full Message for Client
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

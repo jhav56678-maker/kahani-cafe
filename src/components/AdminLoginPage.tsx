@@ -9,10 +9,12 @@ import {
   KeyRound,
   Lock,
   Mail,
+  RefreshCw,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import type { AdminUserProfile } from '../types/cafe.ts';
+import { generateClientSecurityPassword } from '../utils/passwordGenerator.ts';
 import { KahaniLogoMark } from './Navbar.tsx';
 
 interface AdminLoginPageProps {
@@ -42,6 +44,7 @@ export function AdminLoginPage({
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   const [issuedRecoveryKey, setIssuedRecoveryKey] = useState('');
+  const [issuedPassword, setIssuedPassword] = useState('');
   const [pendingSession, setPendingSession] = useState<{
     token: string;
     profile: AdminUserProfile;
@@ -51,6 +54,8 @@ export function AdminLoginPage({
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [copiedKey, setCopiedKey] = useState(false);
+  const [copiedPass, setCopiedPass] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -109,6 +114,7 @@ export function AdminLoginPage({
         return;
       }
       setIssuedRecoveryKey(data.recoveryKey);
+      setIssuedPassword(password);
       setPendingSession({ token: data.token, profile: data.profile });
       setMode('setup-success');
     } catch {
@@ -163,6 +169,29 @@ export function AdminLoginPage({
       await navigator.clipboard.writeText(issuedRecoveryKey);
       setCopiedKey(true);
       window.setTimeout(() => setCopiedKey(false), 2500);
+    } catch {
+      // Clipboard blocked in restricted iframe fallback
+    }
+  };
+
+  const handleGenerateSetupPassword = () => {
+    const generated = generateClientSecurityPassword();
+    setPassword(generated);
+    setShowPassword(true);
+    setCopiedPass(false);
+  };
+
+  const handleCopyText = async (text: string, which: 'pass' | 'all') => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (which === 'pass') {
+        setCopiedPass(true);
+        window.setTimeout(() => setCopiedPass(false), 2500);
+      } else {
+        setCopiedAll(true);
+        window.setTimeout(() => setCopiedAll(false), 2500);
+      }
     } catch {
       // Clipboard blocked in restricted iframe fallback
     }
@@ -272,9 +301,19 @@ export function AdminLoginPage({
               </div>
 
               <div>
-                <label htmlFor="setup-password" className="block text-xs font-medium text-[#5C3A21] mb-1.5">
-                  Create Password (minimum 8 characters)
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label htmlFor="setup-password" className="block text-xs font-medium text-[#5C3A21]">
+                    Create Password (minimum 8 characters)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleGenerateSetupPassword}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF8EF] border border-[#D9A441] text-[11px] font-semibold text-[#5C3A21] hover:bg-[#D9A441] hover:text-[#30251F] transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Generate Security Password</span>
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[#5C3A21]/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -284,8 +323,8 @@ export function AdminLoginPage({
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Choose a strong password"
-                    className="w-full pl-10 pr-11 py-3 rounded-xl bg-[#FFF8EF]/70 border border-[#D8BFA3] text-sm text-[#30251F] focus:outline-none focus:border-[#5C3A21]"
+                    placeholder="Type or generate a strong password"
+                    className="w-full pl-10 pr-11 py-3 rounded-xl bg-[#FFF8EF]/70 border border-[#D8BFA3] text-sm font-mono text-[#30251F] focus:outline-none focus:border-[#5C3A21]"
                   />
                   <button
                     type="button"
@@ -296,6 +335,19 @@ export function AdminLoginPage({
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {password && (
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#5C3A21]/80">
+                    <span>Keep a copy to share with your client after setup.</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(password, 'pass')}
+                      className="inline-flex items-center gap-1 font-semibold text-[#8C4A27] hover:underline cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>{copiedPass ? 'Copied' : 'Copy Password'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               <button
@@ -318,27 +370,80 @@ export function AdminLoginPage({
                   Admin Account Ready
                 </h2>
                 <p className="text-sm text-[#30251F]/80 mt-1.5">
-                  Save this one-time Recovery Key in a safe place. You will need it if you ever reset a forgotten password.
+                  Copy and save these login credentials now—only encrypted hashes are stored on the server.
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#FFF8EF] border border-[#D9A441] flex items-center justify-between gap-3">
-                <code className="font-mono text-base font-bold text-[#5C3A21] tracking-wider">
-                  {issuedRecoveryKey}
-                </code>
-                <button
-                  type="button"
-                  onClick={handleCopyRecovery}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#5C3A21] text-white text-xs font-medium hover:bg-[#30251F] cursor-pointer"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>{copiedKey ? 'Copied' : 'Copy'}</span>
-                </button>
+              <div className="p-4 rounded-xl bg-[#FFF8EF] border border-[#D8BFA3] space-y-3 text-xs">
+                <div>
+                  <p className="text-[#5C3A21]/75 font-medium">Admin Login URL</p>
+                  <p className="font-mono text-[#30251F] break-all mt-0.5">
+                    {`${window.location.origin}/admin/login`}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[#5C3A21]/75 font-medium">Email Address</p>
+                  <p className="font-mono text-[#30251F] mt-0.5">{pendingSession.profile.email}</p>
+                </div>
+                {issuedPassword && (
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D8BFA3]/50">
+                    <div>
+                      <p className="text-[#5C3A21]/75 font-medium">Security Password</p>
+                      <code className="font-mono text-sm font-bold text-[#5C3A21]">{issuedPassword}</code>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(issuedPassword, 'pass')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#D8BFA3] text-[#5C3A21] font-medium cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>{copiedPass ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D8BFA3]/50">
+                  <div>
+                    <p className="text-[#5C3A21]/75 font-medium">One-Time Recovery Key</p>
+                    <code className="font-mono text-sm font-bold text-[#8C4A27] tracking-wider">
+                      {issuedRecoveryKey}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyRecovery}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#5C3A21] text-white font-medium cursor-pointer"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>{copiedKey ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => onAuthenticated(pendingSession)}
+                onClick={() => {
+                  const text = [
+                    'KAHANI CAFE — Admin Panel Login Details',
+                    `Admin URL: ${window.location.origin}/admin/login`,
+                    `Email: ${pendingSession.profile.email}`,
+                    `Password: ${issuedPassword}`,
+                    `Recovery Key: ${issuedRecoveryKey}`,
+                  ].join('\n');
+                  void handleCopyText(text, 'all');
+                }}
+                className="w-full py-2.5 px-4 rounded-xl bg-white border border-[#D8BFA3] text-[#5C3A21] font-semibold text-xs hover:border-[#5C3A21] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>{copiedAll ? 'Copied All Client Details!' : 'Copy Full Client Login Details'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIssuedPassword('');
+                  setPassword('');
+                  onAuthenticated(pendingSession);
+                }}
                 className="w-full py-3.5 px-6 rounded-xl bg-[#D9A441] text-[#30251F] font-semibold text-sm shadow-md hover:bg-[#5C3A21] hover:text-white transition-colors cursor-pointer"
               >
                 Enter Kahani Cafe Admin Dashboard
